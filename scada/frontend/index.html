@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SCADA – Statie Electrica</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<header>
+  <h1>&#9889; SCADA &mdash; STATIE ELECTRICA 0.4kV</h1>
+  <div id="ws-status">
+    <div id="ws-dot"></div>
+    <span id="ws-label">Deconectat</span>
+  </div>
+  <div id="clock"></div>
+</header>
+
+<!-- ── Main ────────────────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Left: Single-Line Diagram -->
+  <div id="sld-panel">
+    <h2>Schema Monofilara</h2>
+    <svg id="sld-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <!-- Right: Device cards -->
+  <div id="devices-panel"></div>
+
+  <!-- Bottom: Alarm panel -->
+  <div id="alarm-panel">
+    <div id="alarm-header">
+      <h2>Alarme Active</h2>
+      <span id="alarm-count">0</span>
+      <button class="btn" style="font-size:10px;padding:2px 8px;background:var(--bg3);border-color:var(--border);color:var(--text-muted)"
+              onclick="(async()=>{const r=await fetch('/api/alarms');const a=await r.json();window.state&&(state.alarms=a);renderAlarms();})()">
+        REFRESH
+      </button>
+    </div>
+    <div id="alarm-list">
+      <div class="no-alarms">Incarcare...</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Chart Modal ──────────────────────────────────────────────────────────── -->
+<div id="modal-overlay">
+  <div id="modal">
+    <div id="modal-header">
+      <span id="modal-title">Tendinte</span>
+      <span id="modal-close">&times;</span>
+    </div>
+    <!-- Metric tabs -->
+    <div class="chart-tabs">
+      <button class="chart-tab active" data-metric="voltage"     onclick="loadChart('voltage')">Tensiune</button>
+      <button class="chart-tab"        data-metric="current"     onclick="loadChart('current')">Curent</button>
+      <button class="chart-tab"        data-metric="power"       onclick="loadChart('power')">Putere</button>
+      <button class="chart-tab"        data-metric="pf_freq"     onclick="loadChart('pf_freq')">cosφ / Hz</button>
+      <button class="chart-tab"        data-metric="temperature" onclick="loadChart('temperature')">Temperatura</button>
+    </div>
+    <div id="chart-container">
+      <canvas id="history-chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- SCADA scripts -->
+<script src="/static/js/diagram.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

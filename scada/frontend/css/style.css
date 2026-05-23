@@ -1,0 +1,275 @@
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0d1117;
+  --bg2:        #161b22;
+  --bg3:        #21262d;
+  --border:     #30363d;
+  --text:       #c9d1d9;
+  --text-muted: #8b949e;
+  --green:      #2ea043;
+  --green-glow: #3fb950;
+  --red:        #f85149;
+  --yellow:     #d29922;
+  --blue:       #388bfd;
+  --cyan:       #39c5cf;
+  --font:       'Courier New', Courier, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+header h1 { font-size: 15px; letter-spacing: 2px; color: var(--cyan); flex: 1; }
+#ws-status {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-muted);
+}
+#ws-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 6px var(--red);
+  transition: background .4s, box-shadow .4s;
+}
+#ws-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+#clock { font-size: 12px; color: var(--text-muted); min-width: 140px; text-align: right; }
+
+/* ── Main layout ─────────────────────────────────────────────────────────── */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* ── SLD panel ───────────────────────────────────────────────────────────── */
+#sld-panel {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+#sld-panel h2 { font-size: 11px; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
+#sld-svg { width: 100%; }
+
+/* ── Device cards grid ───────────────────────────────────────────────────── */
+#devices-panel {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  align-content: start;
+  overflow-y: auto;
+}
+
+.device-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color .3s;
+}
+.device-card.alarm { border-color: var(--red); }
+.device-card.offline { opacity: .55; }
+
+.card-header {
+  background: var(--bg2);
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.card-header h3 { flex: 1; font-size: 12px; letter-spacing: 1px; }
+.status-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 5px var(--red);
+  transition: background .4s, box-shadow .4s;
+}
+.status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.device-ip { font-size: 10px; color: var(--text-muted); }
+
+.card-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Voltage / Current row */
+.phase-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  font-size: 11px;
+}
+.phase-label { color: var(--text-muted); }
+.phase-val {
+  text-align: right;
+  font-weight: bold;
+  color: var(--cyan);
+  transition: color .3s;
+}
+.phase-val.warn { color: var(--yellow); }
+.phase-val.alarm { color: var(--red); }
+
+/* Power metrics */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  margin-top: 2px;
+}
+.metric { display: flex; justify-content: space-between; gap: 4px; }
+.metric-label { color: var(--text-muted); font-size: 10px; }
+.metric-value { font-weight: bold; font-size: 11px; }
+
+/* CB control buttons */
+.cb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.cb-label { font-size: 10px; color: var(--text-muted); flex: 1; }
+.cb-status-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: bold;
+  letter-spacing: .5px;
+}
+.cb-status-badge.closed { background: #1a3a1a; color: var(--green); border: 1px solid var(--green); }
+.cb-status-badge.open   { background: #3a1a1a; color: var(--red);   border: 1px solid var(--red); }
+
+.btn {
+  padding: 3px 9px;
+  border-radius: 3px;
+  border: 1px solid;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 11px;
+  transition: opacity .2s;
+}
+.btn:hover { opacity: .8; }
+.btn-close { background: #1a3a1a; border-color: var(--green); color: var(--green); }
+.btn-open  { background: #3a1a1a; border-color: var(--red);   color: var(--red); }
+.btn-chart { background: #1a2a3a; border-color: var(--blue);  color: var(--blue); }
+
+/* ── Alarm panel ─────────────────────────────────────────────────────────── */
+#alarm-panel {
+  grid-column: 1 / -1;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  max-height: 160px;
+}
+#alarm-header {
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+#alarm-header h2 { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); flex: 1; }
+#alarm-count {
+  font-size: 11px;
+  padding: 1px 8px;
+  background: var(--red);
+  color: white;
+  border-radius: 10px;
+  font-weight: bold;
+  display: none;
+}
+#alarm-count.visible { display: inline; }
+#alarm-list {
+  overflow-y: auto;
+  flex: 1;
+}
+.alarm-item {
+  display: grid;
+  grid-template-columns: 120px 100px 1fr auto;
+  gap: 8px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  animation: alarm-in .3s ease;
+}
+@keyframes alarm-in { from { background: rgba(248,81,73,.2); } to { background: transparent; } }
+.alarm-ts   { color: var(--text-muted); font-size: 10px; }
+.alarm-dev  { color: var(--yellow); font-size: 11px; }
+.alarm-msg  { font-size: 11px; color: var(--red); }
+.btn-ack    { padding: 2px 8px; font-size: 10px; background: #2a2a1a; border: 1px solid var(--yellow); color: var(--yellow); border-radius: 3px; cursor: pointer; font-family: var(--font); }
+.no-alarms  { padding: 8px 12px; color: var(--text-muted); font-size: 11px; }
+
+/* ── Chart modal ─────────────────────────────────────────────────────────── */
+#modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+#modal-overlay.open { display: flex; }
+#modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 90vw; max-width: 900px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 80vh;
+}
+#modal-header { display: flex; align-items: center; gap: 8px; }
+#modal-title  { flex: 1; font-size: 13px; letter-spacing: 1px; }
+#modal-close  { cursor: pointer; color: var(--text-muted); font-size: 18px; line-height: 1; }
+#modal-close:hover { color: var(--red); }
+.chart-tabs { display: flex; gap: 6px; }
+.chart-tab  {
+  padding: 3px 10px; border-radius: 3px;
+  border: 1px solid var(--border);
+  cursor: pointer; font-family: var(--font); font-size: 11px;
+  background: var(--bg3); color: var(--text-muted);
+}
+.chart-tab.active { border-color: var(--blue); color: var(--blue); background: #1a2a3a; }
+#chart-container { flex: 1; position: relative; min-height: 260px; }
+
+/* ── SLD SVG styles ──────────────────────────────────────────────────────── */
+.sld-bus   { stroke: #888; stroke-width: 4; }
+.sld-wire  { stroke: #555; stroke-width: 2; fill: none; }
+.sld-cb    { fill: var(--bg3); stroke: #666; stroke-width: 1.5; }
+.sld-cb.closed { fill: #1a3a1a; stroke: var(--green); }
+.sld-cb.open   { fill: #3a1a1a; stroke: var(--red); }
+.sld-cb-x      { stroke: var(--red); stroke-width: 2; }
+.sld-label  { fill: var(--text-muted); font-family: monospace; font-size: 9px; }
+.sld-value  { fill: var(--cyan); font-family: monospace; font-size: 10px; font-weight: bold; }
+.sld-online { fill: var(--green); }
+.sld-offline{ fill: var(--red); }
+.sld-source { fill: none; stroke: var(--cyan); stroke-width: 2; }
+.sld-gnd    { stroke: #555; stroke-width: 1.5; }
